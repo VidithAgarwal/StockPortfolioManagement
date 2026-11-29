@@ -1,76 +1,132 @@
-# Assignment4
+# Stock Portfolio Management System
 
-The assignment follows MVC architecture for portfolio creation, management and shares handling for a portfolio.
+A Java desktop application for creating and managing stock portfolios, with
+historical price data, portfolio valuation, and investment analytics. Built
+January–April 2024 as the Programming Design Paradigms (PDP) course project
+at Northeastern University.
 
-The main program files created in the assignment are:
+The app follows an MVC architecture and comes with two interfaces: a Swing
+GUI (the default) and a text-based console mode. Prices are fetched from the
+Alpha Vantage API and cached locally, so each ticker is downloaded at most
+once per day.
 
-Model :
+## Features
 
-1. PortfolioDir - interface which determines the list of portfolio's created and
-is connected to the controller to connect the single portfolio object (model)
-in the portfolio list. It has methods which delegate the input from controller
-to the main model object that is a single portfolio, where the adding shares in a portfolio,
-portfolio creation, getting composition of a portfolio present in portfolio list, getting total value, saving and loading of portfolio takes place.
+**Portfolios**
 
-2. PortfolioImpl - it has methods which are implemented to assign the inputs for creation of a single
-portfolio, further adding shares to a portfolio and saving or loading a portfolio. Also. getting the total
-value of a specific portfolio in the array list of portfolios stored in this class.
+- **Inflexible portfolios** — create a portfolio with a fixed set of stocks
+  and quantities. Once created, its composition cannot be changed.
+- **Flexible portfolios** — buy and sell shares on specific dates, and view
+  the composition as of any date.
+- **Cost basis** — compute the cost basis of a flexible portfolio for a
+  given date.
+- **Save / load** — persist portfolios to CSV files and load them back.
 
-3. Portfolio - interface which acts as the main model and represents a single portfolio object.
-The interface has methods that help in creating a single portfolio object, adding shares to portfolio,
-seeing the composition of portfolio, loading a portfolio, saving a portfolio, and getting total value of a
-portfolio.
+**Valuation and analytics**
 
-4. PortfolioImpl - has the implementation of portfolio interface. It also contains the portfolio builder class
-which helps in adding number of shares to the portfolio, i.e., different stocks with different quantity.
+- Portfolio value on any date, and composition at any date.
+- Gain or loss for a stock on a date, or over a date range.
+- X-day moving averages, crossover events (price vs. moving average), and
+  moving crossovers (one moving average vs. another).
+- Performance charts for a stock or a portfolio over a period, with an
+  automatically determined scale.
 
-5. StockInterface - interface has the methods that return the price of a particular stock on a particular date.
+**Investment strategies**
 
-6. StockImpl- it fetches the data for a stock using the api call, stores the data of a stock until the current date
-in a CSV file, and also stores the data in a price data object that has date and closing price for the stock.
-The data is stored in map object price data for faster fetching of price whenever required for an already called stock data.
+- **Dollar-cost averaging** — schedule recurring investments of a fixed
+  amount at a regular interval (e.g. every 30 days), split across stocks
+  by chosen weights. The strategy generates the buy transactions and can
+  be applied to a flexible portfolio.
 
-7. MockModel- it is the mock class that helps in testing the controller, and implements the PortfolioDir.
+**Market data**
 
-Controller :
+- Daily historical prices from the Alpha Vantage API
+  (`TIME_SERIES_DAILY`, CSV format).
+- Fetched data is cached under `Data/<today's date>/<TICKER>.csv`, so a
+  ticker is only fetched from the API once per day; later lookups read the
+  local cache.
+- Ticker symbols and stock names are validated against `stocks.csv`.
 
-1. StockController - interface has the ?.
+## Tech Stack
 
-2. StockControllerImpl - has the model, view and scanner object for taking input, showing the desired output through view and performing the
-required operations using the model. The go method works based on the choice entered by user and delegates to the view and model methods for
-getting the output. The other methods such as create portfolio, load portfolio, save portfolio, get composition, get total value of portfolio
-are written to call the respective model method for passing inputs from the controller and calling the view for those methods to show the output.
-The controller also has validation methods that are used to validate the user inputs.
+- **Language:** Java
+- **UI:** Java Swing (GUI) and a console interface; JDatePicker for the
+  calendar-based date picker in the GUI
+- **Testing:** JUnit 4
+- **Market data:** Alpha Vantage API (daily time series, CSV format)
 
-View :
+## Architecture
 
-1. IView - interface has the methods for showing the output to the user for various methods of model.
+The project follows MVC, with the model, view, and controller in separate
+packages, plus design patterns used where they fit the problem:
 
-2. IViewImpl- is the implementation of the interface IView, which has methods for showing menu to the user,
-portfolio composition, showing total value, list of portfolios, displaying error messages and printing the
-messages for user interaction with menu.
+| Layer | Contents |
+| --- | --- |
+| Model (`src/model/`) | `InvestmentManager` / `InvestmentManagerImpl` (portfolio directory), `Portfolio`, `InflexiblePortfolioImpl` and `FlexiblePortfolioImpl`, `Performance` (analytics), `Strategy` / `DollarCostAverageStrategy`, `Schedule` / `BuySchedule`, `Transaction`, `StockStatistic` |
+| View (`src/view/`) | `GUIView` (Swing), `IViewImpl` (console), `CreateStrategyPage` |
+| Controller (`src/controller/`) | `StockControllerImpl` (console), `StockControllerImplGUI` (GUI), `StockData` / `FetchFromAlphaVantage` (price fetching and caching), `Persistence` (CSV save/load) |
 
+Patterns in use: **MVC** throughout, **Strategy** for investment
+strategies (`Strategy` interface, `DollarCostAverageStrategy`), and a
+**Builder** (`PortfolioBuilder` in `InflexiblePortfolioImpl`) for
+constructing portfolios.
 
+## Project Structure
 
-The program has various features for stock addition and portfolio creation.
+```text
+StockPortfolioManagement/
+├── src/
+│   ├── Main.java                  # Entry point: GUI by default, -text for console
+│   ├── model/                     # Portfolios, strategies, analytics
+│   ├── view/                      # Swing GUI and console views
+│   └── controller/                # Controllers, Alpha Vantage fetching, persistence
+├── test/
+│   ├── model/ModelTest.java       # Model tests
+│   ├── controller/                # ControllerTest, NewControllerTest, MockModel, MockView
+│   └── testFiles/                 # Test fixtures
+├── res/
+│   ├── Assignment4.jar            # Prebuilt runnable jar
+│   ├── stocks.csv                 # Ticker symbols and stock names for validation
+│   ├── jdatepicker-1.3.4.jar      # Date picker library for the GUI
+│   ├── DESIGN-README.txt          # Design notes
+│   ├── SETUP-README.txt           # Setup notes
+│   └── README.txt                 # Additional notes
+├── stocks.csv                     # Ticker list (also at repo root)
+├── json-20210307.jar              # JSON library (bundled dependency)
+└── Assignment4.iml                # IntelliJ module file
+```
 
-1. The program allows the user to create one or more portfolios, and have one or more stocks in the portfolio. The stocks can be added in the portfolio
-along with their name/ticker symbol and quantity. The stocks once added in the portfolio cannot be removed from the portfolio or new stocks cannot be added
-once the portfolio is created. For creating portfolio the user has to enter portfolio name that is unique and also enter the number of shares that will be added in
-portfolio. Then enter the stock name and their quantity to the portfolio and then the portfolio is created.
+## How to Run
 
-2. The user can examine the composition of a portfolio by entering the portfolio number from the displayed portfolio list.
-The composition gives the stock name along with the quantity of the stock.
+**Option 1 — Run the prebuilt jar** (from the repository root, so
+`stocks.csv` is found):
 
-3. The total value of a portfolio can be also found for date entered by the user. If the data for that date exists when the data is fetched using api calls,
-then price is returned or the data is not found for that date message is printed. The api is called only once for a particular stock during the session and hence,
-decreasing the number of api calls.
-The price details for a stock is retrieved by calling the alpha vantage api which provides date wise price data. So, when the total value is called the alpha vantage api is used
-to fetch the data for the stocks present in the particular user portfolio for which total value is to be found.
+```bash
+java -jar res/Assignment4.jar          # Swing GUI (default)
+java -jar res/Assignment4.jar -text    # Text-based console mode
+```
 
-4. The user can also save the portfolio by entering which portfolio is to be saved. The portfolio is saved when the user provides a correct path for saving the portfolio.
+**Option 2 — Build from source.** Open the project in IntelliJ IDEA
+(`Assignment4.iml`), with `json-20210307.jar` and
+`res/jdatepicker-1.3.4.jar` on the classpath, and run `Main`. Pass `-text`
+as a program argument for the console mode instead of the GUI.
 
-5. The user can also load the portfolio from their system, this can be done by entering the path of the valid csv file having portfolio details. The user also has to give
-name to the portfolio and the valid path of csv file that is to be loaded to create portfolio. The portfolio is then created having the composition of portfolio as the valid file
-contents and the portfolio name that is entered by the user.
+**Notes**
 
+- The GUI opens by default; use `-text` for the console interface.
+- Prices are only available for dates on which the market was open. For a
+  weekend or holiday, the app reports that no data was found for that date.
+- A stock cannot be bought in a flexible portfolio before its listing date.
+- For performance and statistics, the end date must not be in the future.
+
+## Tests
+
+JUnit 4 tests cover the model and controllers, with mock model/view classes
+for controller tests:
+
+- `test/model/ModelTest.java`
+- `test/controller/ControllerTest.java`
+- `test/controller/NewControllerTest.java`
+
+Run them from IntelliJ (JUnit 4.13.1) or your preferred JUnit runner with
+`src` and `test` on the classpath.
