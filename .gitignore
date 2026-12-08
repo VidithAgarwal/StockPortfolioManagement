@@ -1,0 +1,16 @@
+# Build output (compiled classes and jars are rebuilt from source)
+out/
+bin/
+build/
+*.class
+
+# IDE settings
+.idea/
+*.iws
+
+# Price data cached from Alpha Vantage at runtime
+Data/
+
+# Secrets and OS files
+.env
+.DS_Store

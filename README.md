@@ -92,11 +92,23 @@ StockPortfolioManagement/
 │   ├── SETUP-README.txt           # Setup notes
 │   └── README.txt                 # Additional notes
 ├── stocks.csv                     # Ticker list (also at repo root)
-├── json-20210307.jar              # JSON library (bundled dependency)
 └── Assignment4.iml                # IntelliJ module file
 ```
 
 ## How to Run
+
+**First, set your Alpha Vantage API key.** Prices are downloaded from
+Alpha Vantage, which needs a free API key
+([get one here](https://www.alphavantage.co/support/#api-key)). The key is
+read from an environment variable, so it never lives in the code:
+
+```bash
+export ALPHA_VANTAGE_API_KEY=your_key_here
+```
+
+Without a key the app still starts (and shows a warning), but fetching new
+prices fails. The free tier is rate-limited, which is why fetched prices are
+cached locally under `Data/`.
 
 **Option 1 — Run the prebuilt jar** (from the repository root, so
 `stocks.csv` is found):
@@ -106,10 +118,17 @@ java -jar res/Assignment4.jar          # Swing GUI (default)
 java -jar res/Assignment4.jar -text    # Text-based console mode
 ```
 
-**Option 2 — Build from source.** Open the project in IntelliJ IDEA
-(`Assignment4.iml`), with `json-20210307.jar` and
-`res/jdatepicker-1.3.4.jar` on the classpath, and run `Main`. Pass `-text`
-as a program argument for the console mode instead of the GUI.
+**Option 2 — Build from source** (Java 11+):
+
+```bash
+mkdir -p out
+javac -d out -cp res/jdatepicker-1.3.4.jar $(find src -name "*.java")
+java -cp out:res/jdatepicker-1.3.4.jar Main          # GUI
+java -cp out:res/jdatepicker-1.3.4.jar Main -text    # console
+```
+
+You can also open the folder in IntelliJ IDEA (`Assignment4.iml`), add
+`res/jdatepicker-1.3.4.jar` as a library, and run `Main`.
 
 **Notes**
 

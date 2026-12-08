@@ -35,6 +35,14 @@ public class Main {
       }
     }
 
+    // Prices come from Alpha Vantage, which needs an API key. Warn early if it's missing,
+    // so the user isn't surprised later (data already cached for today still works).
+    String apiKey = System.getenv("ALPHA_VANTAGE_API_KEY");
+    if (apiKey == null || apiKey.isBlank()) {
+      System.err.println("Warning: ALPHA_VANTAGE_API_KEY is not set. Fetching new stock prices "
+              + "will fail until you set it (free key: https://www.alphavantage.co/support/#api-key).");
+    }
+
     // Create model
     InvestmentManager model = new InvestmentManagerImpl();
 

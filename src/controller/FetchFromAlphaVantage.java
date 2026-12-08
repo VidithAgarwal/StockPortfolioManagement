@@ -18,10 +18,16 @@ class FetchFromAlphaVantage implements FetchFromAPI {
   private final String apiKey;
 
   /**
-   * Constructs a FetchFromAlphaVantage object with a default API key.
+   * Name of the environment variable that holds the Alpha Vantage API key.
+   */
+  static final String API_KEY_ENV_VAR = "ALPHA_VANTAGE_API_KEY";
+
+  /**
+   * Constructs a FetchFromAlphaVantage object that reads its API key from the
+   * ALPHA_VANTAGE_API_KEY environment variable, so no secret is stored in the code.
    */
   FetchFromAlphaVantage() {
-    apiKey = "I6RVKAXBROB97OE4";
+    this(System.getenv(API_KEY_ENV_VAR));
   }
 
   /**
@@ -35,6 +41,11 @@ class FetchFromAlphaVantage implements FetchFromAPI {
 
   @Override
   public StringBuilder fetchData(String ticker) {
+    if (apiKey == null || apiKey.isBlank()) {
+      throw new IllegalStateException("No Alpha Vantage API key found. Set the "
+              + API_KEY_ENV_VAR + " environment variable (get a free key at "
+              + "https://www.alphavantage.co/support/#api-key).");
+    }
     URL url;
 
     try {
@@ -61,8 +72,11 @@ class FetchFromAlphaVantage implements FetchFromAPI {
     } catch (IOException e) {
       throw new RuntimeException("No price data found for " + ticker);
     }
-    if (output.toString().charAt(0) == '{') {
-      throw new RuntimeException();
+    if (output.length() == 0 || output.charAt(0) == '{') {
+      // Alpha Vantage answers with a JSON message instead of CSV when the key is
+      // invalid or the free-tier rate limit has been reached.
+      throw new RuntimeException("Alpha Vantage returned no price data for " + ticker
+              + " (check the API key or try again later; the free tier is rate limited).");
     }
     return output;
   }
